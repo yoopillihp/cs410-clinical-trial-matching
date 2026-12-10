@@ -1,0 +1,2 @@
+Flask>=3.0
+pyserini==0.44.0
