@@ -6,15 +6,26 @@ This Flask app searches a small subset of the TREC Clinical Trials collection. E
 
 ## Run the demo
 
-The folder includes a prebuilt index and five example topics. Use Python 3.12 and Java 21. On macOS, install Java and expose it to the current terminal before starting the app:
+The repository includes a prebuilt index and five example topics. You need Python 3.12, Java 21, and an internet connection to install Python dependencies. The first startup may take a little while.
+
+On macOS, install Python and Java with Homebrew and expose Java to the current terminal:
 
 ```bash
-brew install openjdk@21
+brew install python@3.12 openjdk@21
 export JAVA_HOME="$(brew --prefix openjdk@21)/libexec/openjdk.jdk/Contents/Home"
 export PATH="$JAVA_HOME/bin:$PATH"
 ```
 
-On Ubuntu, Debian, or WSL, install Java 21 with `sudo apt install openjdk-21-jdk`.
+On Ubuntu 24.04 (including Windows users running Ubuntu in WSL), install the prerequisites and select Java 21:
+
+```bash
+sudo apt update
+sudo apt install python3.12 python3.12-venv openjdk-21-jdk
+export JAVA_HOME="/usr/lib/jvm/java-21-openjdk-$(dpkg --print-architecture)"
+export PATH="$JAVA_HOME/bin:$PATH"
+```
+
+Other Linux distributions need Python 3.12 with `venv` and a Java 21 JDK installed through their package manager. Native Windows setup has not been tested; use WSL with Ubuntu instead. Verify `python3.12 --version` and `java -version` before continuing. Run the following commands in the same terminal so the Java settings remain in effect.
 
 Then, from the project root, install the Python packages and start the app:
 
@@ -22,7 +33,7 @@ Then, from the project root, install the Python packages and start the app:
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-export OPENAI_API_KEY="not-used-by-this-app"
+export OPENAI_API_KEY="${OPENAI_API_KEY:-not-used-by-this-app}"
 python app.py
 ```
 
@@ -36,12 +47,10 @@ To use another port:
 python app.py --port 5050
 ```
 
-The repository includes `data/corpus/trials_demo.jsonl.gz`, `data/topics_demo.xml`, and the prebuilt `indexes/demo/` directory. If the index is missing or needs to be rebuilt, run:
+The repository includes `data/corpus/trials_demo.jsonl.gz`, `data/topics_demo.xml`, and the prebuilt `indexes/demo/` directory. If the index is missing or needs to be rebuilt, with the virtual environment and Java environment above active, run:
 
 ```bash
-export JAVA_HOME="$(brew --prefix openjdk@21)/libexec/openjdk.jdk/Contents/Home"
-export PATH="$JAVA_HOME/bin:$PATH"
-./build_index.sh data/corpus indexes/demo
+bash build_index.sh data/corpus indexes/demo
 ```
 
 ## Ranking methods
@@ -59,7 +68,7 @@ The field weights are in `field_weights.json`. The demographic parser recognizes
 | --- | --- |
 | `app.py` | Flask routes and command-line options |
 | `trial_search.py` | Patient parsing, Lucene search, and demographic filtering |
-| `templates/index.html` | Search form and result markup |
+| `templates/` | Search and error page markup |
 | `static/` | Page styles and example-button behavior |
 | `data/topics_demo.xml` | Five example patient topics |
 | `data/corpus/` | Compressed demo collection used to rebuild the index |

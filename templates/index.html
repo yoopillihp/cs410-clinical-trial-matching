@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clinical Trial Finder</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <main>
+    <h1>Clinical Trial Finder</h1>
+    <p>This prototype searches a small TREC Clinical Trials subset. It is not a medical eligibility tool.</p>
+
+    <form method="post">
+      <label for="query">Patient description</label>
+      <textarea id="query" name="query" rows="5">{{ topic_query }}</textarea>
+
+      <label for="ranking_method">Ranking method</label>
+      <select id="ranking_method" name="ranking_method">
+        {% for method, label in ranking_methods.items() %}
+        <option value="{{ method }}" {% if method == ranking_method %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+
+      <label for="match_limit">Number of matches</label>
+      <input id="match_limit" name="match_limit" type="number" min="1" max="25" value="{{ match_limit }}">
+
+      <button type="submit">Search</button>
+    </form>
+
+    {% if topic_examples %}
+    <section>
+      <h2>Example cases</h2>
+      {% for example in topic_examples %}
+      <button type="button" class="example-button" data-example="{{ example }}">Example {{ loop.index }}</button>
+      {% endfor %}
+    </section>
+    {% endif %}
+
+    {% if topic_query %}
+    <section>
+      <h2>Results</h2>
+      {% if patient_age is not none %}<p>Parsed age: {{ patient_age }} years</p>{% endif %}
+      {% if patient_sex is not none %}<p>Parsed sex: {{ patient_sex }}</p>{% endif %}
+
+      {% if trial_matches %}
+      {% for match in trial_matches %}
+      {% set trial = match.trial_record %}
+      <article>
+        <h3><a href="https://clinicaltrials.gov/study/{{ match.trial_id }}" target="_blank" rel="noopener">{{ trial.brief_title }}</a></h3>
+        <p><strong>{{ match.trial_id }}</strong> | Score: {{ "%.4f"|format(match.score) }}</p>
+        {% if trial.conditions %}<p><strong>Conditions:</strong> {{ trial.conditions }}</p>{% endif %}
+        <p><strong>Age:</strong> {{ age_range(trial.min_age, trial.max_age) }} | <strong>Sex:</strong> {{ trial.gender }}</p>
+        {% if trial.summary %}<p>{{ trial.summary }}</p>{% endif %}
+        {% if trial.eligibility %}<details><summary>Eligibility criteria</summary><pre>{{ trial.eligibility }}</pre></details>{% endif %}
+      </article>
+      {% endfor %}
+      {% else %}
+      <p>No matching trials found.</p>
+      {% endif %}
+    </section>
+    {% endif %}
+  </main>
+</body>
+</html>
